@@ -1,0 +1,218 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`OrganizationStack > synthesizes expected CloudFormation template 1`] = `
+{
+  "Outputs": {
+    "AccountIdgeneraldev": {
+      "Description": "Account ID for general-dev",
+      "Export": {
+        "Name": "AccountId-general-dev",
+      },
+      "Value": {
+        "Fn::GetAtt": [
+          "Accountgeneraldev",
+          "AccountId",
+        ],
+      },
+    },
+    "AccountIdgeneralprod": {
+      "Description": "Account ID for general-prod",
+      "Export": {
+        "Name": "AccountId-general-prod",
+      },
+      "Value": {
+        "Fn::GetAtt": [
+          "Accountgeneralprod",
+          "AccountId",
+        ],
+      },
+    },
+  },
+  "Parameters": {
+    "BootstrapVersion": {
+      "Default": "/cdk-bootstrap/hnb659fds/version",
+      "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]",
+      "Type": "AWS::SSM::Parameter::Value<String>",
+    },
+  },
+  "Resources": {
+    "Accountgeneraldev": {
+      "DependsOn": [
+        "OUWorkloads",
+      ],
+      "Properties": {
+        "AccountName": "general-dev",
+        "Email": "test+aws-general-dev@example.com",
+        "ParentIds": [
+          {
+            "Ref": "OUWorkloads",
+          },
+        ],
+      },
+      "Type": "AWS::Organizations::Account",
+    },
+    "Accountgeneralprod": {
+      "DependsOn": [
+        "OUWorkloads",
+      ],
+      "Properties": {
+        "AccountName": "general-prod",
+        "Email": "test+aws-general-prod@example.com",
+        "ParentIds": [
+          {
+            "Ref": "OUWorkloads",
+          },
+        ],
+      },
+      "Type": "AWS::Organizations::Account",
+    },
+    "OUWorkloads": {
+      "Properties": {
+        "Name": "Workloads",
+        "ParentId": "r-test",
+      },
+      "Type": "AWS::Organizations::OrganizationalUnit",
+    },
+  },
+  "Rules": {
+    "CheckBootstrapVersion": {
+      "Assertions": [
+        {
+          "Assert": {
+            "Fn::Not": [
+              {
+                "Fn::Contains": [
+                  [
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5",
+                  ],
+                  {
+                    "Ref": "BootstrapVersion",
+                  },
+                ],
+              },
+            ],
+          },
+          "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI.",
+        },
+      ],
+    },
+  },
+}
+`;
+
+exports[`SsoStack > synthesizes expected CloudFormation template 1`] = `
+{
+  "Parameters": {
+    "BootstrapVersion": {
+      "Default": "/cdk-bootstrap/hnb659fds/version",
+      "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]",
+      "Type": "AWS::SSM::Parameter::Value<String>",
+    },
+  },
+  "Resources": {
+    "AssignmenttestusergeneraldevAdministratorAccess": {
+      "Properties": {
+        "InstanceArn": "arn:aws:sso:::instance/ssoins-test123456789",
+        "PermissionSetArn": {
+          "Fn::GetAtt": [
+            "PermissionSetAdministratorAccess",
+            "PermissionSetArn",
+          ],
+        },
+        "PrincipalId": "test-principal-id",
+        "PrincipalType": "USER",
+        "TargetId": "111111111111",
+        "TargetType": "AWS_ACCOUNT",
+      },
+      "Type": "AWS::SSO::Assignment",
+    },
+    "AssignmenttestusergeneralprodAdministratorAccess": {
+      "Properties": {
+        "InstanceArn": "arn:aws:sso:::instance/ssoins-test123456789",
+        "PermissionSetArn": {
+          "Fn::GetAtt": [
+            "PermissionSetAdministratorAccess",
+            "PermissionSetArn",
+          ],
+        },
+        "PrincipalId": "test-principal-id",
+        "PrincipalType": "USER",
+        "TargetId": "222222222222",
+        "TargetType": "AWS_ACCOUNT",
+      },
+      "Type": "AWS::SSO::Assignment",
+    },
+    "AssignmenttestuserprivateAdministratorAccess": {
+      "Properties": {
+        "InstanceArn": "arn:aws:sso:::instance/ssoins-test123456789",
+        "PermissionSetArn": {
+          "Fn::GetAtt": [
+            "PermissionSetAdministratorAccess",
+            "PermissionSetArn",
+          ],
+        },
+        "PrincipalId": "test-principal-id",
+        "PrincipalType": "USER",
+        "TargetId": "999999999999",
+        "TargetType": "AWS_ACCOUNT",
+      },
+      "Type": "AWS::SSO::Assignment",
+    },
+    "PermissionSetAdministratorAccess": {
+      "Properties": {
+        "Description": "Full administrator access",
+        "InstanceArn": "arn:aws:sso:::instance/ssoins-test123456789",
+        "ManagedPolicies": [
+          "arn:aws:iam::aws:policy/AdministratorAccess",
+        ],
+        "Name": "AdministratorAccess",
+        "SessionDuration": "PT8H",
+      },
+      "Type": "AWS::SSO::PermissionSet",
+    },
+    "PermissionSetReadOnlyAccess": {
+      "Properties": {
+        "Description": "Read-only access for auditing",
+        "InstanceArn": "arn:aws:sso:::instance/ssoins-test123456789",
+        "ManagedPolicies": [
+          "arn:aws:iam::aws:policy/ReadOnlyAccess",
+        ],
+        "Name": "ReadOnlyAccess",
+        "SessionDuration": "PT8H",
+      },
+      "Type": "AWS::SSO::PermissionSet",
+    },
+  },
+  "Rules": {
+    "CheckBootstrapVersion": {
+      "Assertions": [
+        {
+          "Assert": {
+            "Fn::Not": [
+              {
+                "Fn::Contains": [
+                  [
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5",
+                  ],
+                  {
+                    "Ref": "BootstrapVersion",
+                  },
+                ],
+              },
+            ],
+          },
+          "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI.",
+        },
+      ],
+    },
+  },
+}
+`;
