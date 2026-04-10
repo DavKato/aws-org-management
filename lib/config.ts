@@ -1,4 +1,4 @@
-import { existsSync } from "fs";
+import { existsSync } from "node:fs";
 
 export interface WorkloadAccountConfig {
 	/** Short name used in resource naming, e.g. "general-dev" */
@@ -40,7 +40,9 @@ if (!existsSync(new URL("./config.local.ts", import.meta.url))) {
 	);
 }
 
-const { LOCAL_CONFIG: localConfig } = (await import("./config.local")) as { LOCAL_CONFIG: LocalConfig };
+const { LOCAL_CONFIG: localConfig } = (await import("./config.local")) as {
+	LOCAL_CONFIG: LocalConfig;
+};
 
 export const CONFIG = {
 	/** AWS region for the organization and Identity Center */
@@ -110,7 +112,10 @@ export const CONFIG = {
 };
 
 /** Derives a per-account root email from the base email using sub-addressing. */
-export function deriveAccountEmail(baseEmail: string, accountName: string): string {
+export function deriveAccountEmail(
+	baseEmail: string,
+	accountName: string,
+): string {
 	const [local, domain] = baseEmail.split("@");
 	return `${local}+aws-${accountName}@${domain}`;
 }

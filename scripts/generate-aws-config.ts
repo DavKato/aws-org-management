@@ -9,14 +9,14 @@
  */
 import { execSync } from "node:child_process";
 import {
-	readFileSync,
-	writeFileSync,
 	copyFileSync,
 	existsSync,
 	mkdirSync,
-} from "fs";
-import { join } from "path";
-import { homedir } from "os";
+	readFileSync,
+	writeFileSync,
+} from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
 import { CONFIG } from "../lib/config";
 
 function runText(cmd: string): string {
@@ -135,10 +135,8 @@ const endIdx = existingConfig.indexOf(END_MARKER);
 let baseConfig: string;
 if (markerIdx !== -1 && endIdx !== -1) {
 	const before = existingConfig.slice(0, markerIdx).replace(/\n{2,}$/, "\n");
-	const after = existingConfig
-		.slice(endIdx + END_MARKER.length)
-		.trimStart();
-	baseConfig = before + "\n" + (after ? after : "");
+	const after = existingConfig.slice(endIdx + END_MARKER.length).trimStart();
+	baseConfig = `${before}\n${after ? after : ""}`;
 } else {
 	baseConfig = existingConfig;
 }

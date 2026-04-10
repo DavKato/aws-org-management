@@ -1,6 +1,6 @@
 import * as cdk from "aws-cdk-lib";
 import * as organizations from "aws-cdk-lib/aws-organizations";
-import { Construct } from "constructs";
+import type { Construct } from "constructs";
 import { CONFIG } from "./config";
 
 export interface WorkloadAccountOutput {
@@ -21,14 +21,10 @@ export class OrganizationStack extends cdk.Stack {
 		const ous = new Map<string, organizations.CfnOrganizationalUnit>();
 
 		for (const ouName of CONFIG.organizationalUnits) {
-			const ou = new organizations.CfnOrganizationalUnit(
-				this,
-				`OU-${ouName}`,
-				{
-					name: ouName,
-					parentId: rootId,
-				},
-			);
+			const ou = new organizations.CfnOrganizationalUnit(this, `OU-${ouName}`, {
+				name: ouName,
+				parentId: rootId,
+			});
 			ous.set(ouName, ou);
 		}
 

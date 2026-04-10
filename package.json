@@ -12,13 +12,15 @@
 		"deploy:all": "cdk deploy --all",
 		"bootstrap-account": "tsx ./scripts/bootstrap-account.ts",
 		"generate-config": "tsx ./scripts/generate-aws-config.ts",
-		"test": "vitest run"
+		"test": "vitest run",
+		"check": "biome check --write ."
 	},
 	"dependencies": {
 		"aws-cdk-lib": "^2.248.0",
 		"constructs": "^10.6.0"
 	},
 	"devDependencies": {
+		"@biomejs/biome": "^2.4.11",
 		"@types/node": "^25.5.2",
 		"aws-cdk": "^2.1118.0",
 		"tsx": "^4.21.0",

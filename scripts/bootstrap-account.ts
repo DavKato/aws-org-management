@@ -8,7 +8,7 @@
  *   - You must be authenticated as the management account
  *   - The target account must have the OrganizationAccountAccessRole (default)
  */
-import { execSync } from "child_process";
+import { execSync } from "node:child_process";
 import { CONFIG } from "../lib/config";
 
 function run(cmd: string, env?: Record<string, string>) {
@@ -18,7 +18,7 @@ function run(cmd: string, env?: Record<string, string>) {
 	});
 }
 
-function runJson(cmd: string): any {
+function runJson(cmd: string): unknown {
 	const output = execSync(cmd, { encoding: "utf-8" });
 	return JSON.parse(output);
 }
@@ -27,9 +27,7 @@ const accountId = process.argv[2];
 const region = process.argv[3] ?? CONFIG.region;
 
 if (!accountId) {
-	console.error(
-		"Usage: pnpm bootstrap-account <account-id> [region]",
-	);
+	console.error("Usage: pnpm bootstrap-account <account-id> [region]");
 	process.exit(1);
 }
 
@@ -42,7 +40,7 @@ console.log(
 const roleArn = `arn:aws:iam::${accountId}:role/OrganizationAccountAccessRole`;
 const creds = runJson(
 	`aws sts assume-role --role-arn "${roleArn}" --role-session-name "cdk-bootstrap" --query "Credentials" --output json`,
-);
+) as { AccessKeyId: string; SecretAccessKey: string; SessionToken: string };
 
 // Bootstrap with assumed credentials
 run(
