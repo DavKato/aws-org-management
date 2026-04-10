@@ -1,6 +1,8 @@
 # AWS Organization Management
 
-CDK app that manages the AWS Organization structure, accounts, and SSO access.
+A CDK reference implementation for managing a personal AWS Organization: organizational units, member accounts, and IAM Identity Center (SSO) access. Designed for a single operator or small team running a personal AWS org.
+
+Fork or copy this repo and adapt `lib/config.ts` and `lib/config.local.ts` to match your own setup.
 
 ## What This Manages
 
@@ -9,19 +11,20 @@ CDK app that manages the AWS Organization structure, accounts, and SSO access.
 - **SSO Permission Sets** — AdministratorAccess, ReadOnlyAccess
 - **SSO Assignments** — maps users to accounts with permission sets
 
-## What This Does NOT Manage (manual one-time setup)
+## What This Does NOT Manage
 
-- The Organization itself (already exists)
+- The Organization itself (must already exist)
 - Identity Center instance (enable in console, one-time)
 - Identity Center users (create in console, then reference in config)
 - CDK bootstrap in new accounts (use the helper script)
+- Account-level resources (each workload account manages its own infrastructure)
 
 ## Prerequisites
 
-- AWS CLI v2 with SSO configured
+- AWS CLI v2
 - Node.js 18+
-- CDK CLI (`npm install -g aws-cdk`)
-- A management account that is cdk bootstrapped
+- pnpm (`npm install -g pnpm`)
+- An existing AWS Organization with the management account bootstrapped for CDK
 
 ## Local Configuration
 
@@ -46,13 +49,19 @@ This file is git-ignored and should never be committed.
     aws organizations list-roots --query "Roots[0].Id" --output text
     ```
 
-3. **Install dependencies:**
+3. **Adapt `lib/config.ts` to your setup:**
+
+    - Change `region` to your AWS region.
+    - Replace the entries in `workloadAccounts` with your own accounts and OUs.
+    - Rename `ssoSessionName` if you prefer something other than `"personal"`.
+
+4. **Install dependencies:**
 
     ```bash
     pnpm install
     ```
 
-4. **Deploy the Organization stack** (creates OUs and accounts):
+5. **Deploy the Organization stack** (creates OUs and accounts):
 
     ```bash
     pnpm run deploy:org
@@ -60,32 +69,31 @@ This file is git-ignored and should never be committed.
 
     Note the account IDs in the output.
 
-5. **Deploy the SSO stack** (creates permission sets and assignments):
+6. **Deploy the SSO stack** (creates permission sets and assignments):
 
     ```bash
     pnpm run deploy:sso
     ```
 
-6. **Bootstrap CDK in each new account:**
+7. **Bootstrap CDK in each new account** (repeat for each account from step 5):
 
     ```bash
-    pnpm bootstrap-account <general-dev-account-id>
-    pnpm bootstrap-account <general-prod-account-id>
+    pnpm bootstrap-account <account-id>
     ```
 
-7. **Generate local AWS config:**
+8. **Generate local AWS config:**
 
     ```bash
     pnpm generate-config
     ```
 
-8. **Log in via SSO:**
+9. **Log in via SSO:**
 
     ```bash
     aws sso login --profile management
     ```
 
-## Adding a New Project Account
+## Adding a New Account
 
 1. Add the account to `workloadAccounts` in `lib/config.ts`:
 
@@ -124,12 +132,20 @@ This file is git-ignored and should never be committed.
 3. Add to `ssoUsers` in `lib/config.local.ts`.
 4. Run `pnpm run deploy:sso`.
 
-## Useful Commands
+## Design Notes
 
-| Command               | Description                      |
-| --------------------- | -------------------------------- |
-| `pnpm run deploy:org` | Deploy Organization stack only   |
-| `pnpm run deploy:sso` | Deploy SSO stack only            |
-| `pnpm run deploy:all` | Deploy everything                |
-| `pnpm cdk diff`       | Preview changes before deploying |
-| `pnpm cdk synth`      | Emit CloudFormation templates    |
+**All users get access to all accounts by default.** Every user in `ssoUsers` is assigned to every account in `workloadAccounts` with `AdministratorAccess`. Override per-account by setting the `permissionSets` field on an account entry in `lib/config.ts`.
+
+**Account root emails use sub-addressing.** Each account's root email is derived as `user+aws-{account-name}@domain`. This requires your email provider to support sub-addressing (Gmail does; some corporate providers do not).
+
+**Accounts cannot be deleted via CDK.** AWS Organizations does not support account deletion through CloudFormation. Removing an account from `workloadAccounts` will only move it out of its OU — the account itself must be closed manually.
+
+**Identity Center users must be created manually.** AWS does not support creating IAM Identity Center users via CloudFormation. Create users in the console, then reference their principal IDs in `config.local.ts`.
+
+**No Service Control Policies.** SCPs are not implemented. All accounts inherit whatever SCPs exist in your organization by default.
+
+**Single region.** All resources are deployed to the region set in `lib/config.ts`. Multi-region is not supported.
+
+## License
+
+[MIT](LICENSE)
