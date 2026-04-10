@@ -1,0 +1,28 @@
+{
+	"name": "aws-org-management",
+	"version": "1.0.0",
+	"type": "module",
+	"description": "CDK app for managing AWS Organization, accounts, and SSO",
+	"scripts": {
+		"build": "tsc",
+		"cdk": "cdk",
+		"synth": "cdk synth",
+		"deploy:org": "cdk deploy OrganizationStack",
+		"deploy:sso": "cdk deploy SsoStack",
+		"deploy:all": "cdk deploy --all",
+		"bootstrap-account": "tsx ./scripts/bootstrap-account.ts",
+		"generate-config": "tsx ./scripts/generate-aws-config.ts",
+		"test": "vitest run"
+	},
+	"dependencies": {
+		"aws-cdk-lib": "^2.248.0",
+		"constructs": "^10.6.0"
+	},
+	"devDependencies": {
+		"@types/node": "^25.5.2",
+		"aws-cdk": "^2.1118.0",
+		"tsx": "^4.21.0",
+		"typescript": "~6.0.2",
+		"vitest": "^4.1.4"
+	}
+}
